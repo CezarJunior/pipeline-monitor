@@ -1,0 +1,33 @@
+# Throughput Runbook
+
+## Low Throughput Alert (throughput_rps < 10 rps)
+
+### Symptoms
+- Records per second drops significantly
+- Queue depth growing
+- Processing lag increasing
+
+### Root Causes
+1. Consumer lag: Consumers not keeping up with producer rate
+2. Resource exhaustion: Memory/CPU limits throttling processing
+3. I/O bottleneck: Disk or network I/O saturated
+4. Backpressure: Downstream system cannot accept data fast enough
+5. Single-threaded bottleneck: Parallelism not configured
+
+### Immediate Actions
+1. Check consumer group lag metrics
+2. Increase consumer replicas (horizontal scaling)
+3. Review JVM/Python GC pause times
+4. Check disk I/O wait percentages
+5. Increase batch sizes to reduce per-record overhead
+
+### Scaling Strategies
+- Add consumer instances for linear throughput scaling
+- Enable batch processing mode
+- Use async I/O patterns
+- Partition topic to increase parallelism
+- Use local buffering to absorb burst loads
+
+### Resolution
+- Throughput returns to baseline within 10 minutes
+- Consumer lag stabilizes and begins decreasing

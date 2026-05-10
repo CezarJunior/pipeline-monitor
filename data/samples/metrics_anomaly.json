@@ -1,0 +1,18 @@
+{
+  "pipeline_name": "etl-sales-pipeline",
+  "metrics": [
+    {"name": "latency_ms",        "value": 1250, "unit": "ms"},
+    {"name": "error_rate",        "value": 0.18, "unit": "ratio"},
+    {"name": "throughput_rps",    "value": 3,    "unit": "rps"},
+    {"name": "records_processed", "value": 1200, "unit": "records"},
+    {"name": "cpu_usage",         "value": 0.97, "unit": "ratio"},
+    {"name": "memory_usage",      "value": 0.91, "unit": "ratio"},
+    {"name": "queue_depth",       "value": 8500, "unit": "messages"},
+    {"name": "lag_seconds",       "value": 1200, "unit": "seconds"}
+  ],
+  "history": {
+    "latency_ms":     [100, 115, 108, 122, 118, 130, 95],
+    "error_rate":     [0.008, 0.010, 0.012, 0.009, 0.011, 0.007, 0.010],
+    "throughput_rps": [820, 870, 840, 860, 810, 830, 855]
+  }
+}

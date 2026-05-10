@@ -1,0 +1,33 @@
+# Error Rate Runbook
+
+## High Error Rate Alert (error_rate > 5%)
+
+### Symptoms
+- Increased 4xx/5xx responses
+- Dead letter queue filling up
+- Downstream data gaps
+
+### Root Causes
+1. Schema changes: Upstream changed data format without notice
+2. Data quality: Null/invalid values in required fields
+3. Authentication: API keys expired or rate limits hit
+4. Infrastructure: Network partition or service unavailability
+5. Code bugs: Recent deployment introduced parsing errors
+
+### Immediate Actions
+1. Check dead letter queue for failed message samples
+2. Compare error patterns with recent schema/code changes
+3. Verify API key validity and rate limit headroom
+4. Enable detailed error logging temporarily
+5. Route traffic to fallback if error rate > 15%
+
+### Recovery Steps
+1. Fix data quality issues at the source
+2. Deploy schema validation with graceful degradation
+3. Replay failed messages from DLQ after root cause fix
+4. Implement idempotent retry logic
+
+### Prevention
+- Add schema validation at ingestion boundary
+- Set up data quality checks on critical fields
+- Monitor third-party API health proactively

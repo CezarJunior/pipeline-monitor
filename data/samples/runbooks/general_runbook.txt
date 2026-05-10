@@ -1,0 +1,35 @@
+# General Pipeline Health Runbook
+
+## Health Score Guide
+- 100-75: Healthy — all metrics within normal range
+- 74-50: Degraded — some metrics anomalous, monitor closely
+- 49-0: Critical — immediate intervention required
+
+## Queue Depth Alert (queue_depth > 1000)
+High queue depth indicates consumers are falling behind producers.
+Actions:
+1. Scale consumer instances
+2. Check for consumer errors or restarts
+3. Temporarily reduce producer rate if critical
+
+## Lag Alert (lag_seconds > 300)
+High lag means real-time guarantees are violated.
+Actions:
+1. Identify slow stages in the pipeline
+2. Add parallelism at bottleneck stages
+3. Enable catch-up mode with higher throughput limits
+
+## CPU/Memory Usage Alert (> 80%)
+Resource pressure can cascade into latency and error rate issues.
+Actions:
+1. Profile to find memory leaks or inefficient loops
+2. Scale vertically (increase instance size)
+3. Scale horizontally (add more instances)
+4. Review batch sizes — smaller batches reduce memory pressure
+
+## General Incident Response
+1. Acknowledge alert within 5 minutes
+2. Assess blast radius (what downstream systems are affected?)
+3. Implement mitigation (rollback, scale, reroute)
+4. Monitor for 15 minutes to confirm stabilization
+5. Write post-mortem for P0/P1 incidents

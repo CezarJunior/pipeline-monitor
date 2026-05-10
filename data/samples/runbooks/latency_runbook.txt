@@ -1,0 +1,30 @@
+# Latency Runbook
+
+## High Latency Alert (latency_ms > 500ms)
+
+### Symptoms
+- API response times exceed SLA (p99 > 500ms)
+- Downstream services report timeouts
+- Queue depth increasing
+
+### Root Causes
+1. Database slow queries: Check slow query log, add missing indexes
+2. Network saturation: Review bandwidth utilization between services
+3. Resource contention: CPU or memory pressure on processing nodes
+4. Upstream dependency: Check external API response times
+5. Large payload sizes: Review record sizes, consider compression
+
+### Immediate Actions
+1. Check database connection pool utilization
+2. Review recent deployments in the last 24h
+3. Scale out processing nodes if CPU > 80%
+4. Enable query caching if not already active
+5. Implement circuit breaker for slow upstream dependencies
+
+### Escalation
+- Warning (500-1000ms): Alert on-call engineer, monitor for 15 min
+- Critical (>1000ms): Immediate escalation, consider rollback
+
+### Resolution Verification
+- Latency drops below 200ms sustained for 5 minutes
+- No downstream timeout errors in logs
