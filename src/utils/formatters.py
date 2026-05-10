@@ -1,6 +1,4 @@
 from __future__ import annotations
-from typing import Any
-
 
 SEVERITY_EMOJI = {"ok": "✅", "warning": "🟡", "critical": "🔴"}
 HEALTH_EMOJI = {range(0, 50): "🔴", range(50, 75): "🟡", range(75, 101): "✅"}
@@ -52,7 +50,9 @@ def format_report(state: dict) -> str:
 
     if knowledge_context:
         lines.append("## Runbook Context")
-        lines.append(f"> {knowledge_context[:500]}...")
+        truncated = knowledge_context[:500]
+        suffix = "..." if len(knowledge_context) > 500 else ""
+        lines.append(f"> {truncated}{suffix}")
         lines.append("")
 
     if not anomalies:

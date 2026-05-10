@@ -1,11 +1,13 @@
 from __future__ import annotations
 import logging
+import threading
 from langgraph.graph import StateGraph, END
 from src.graph.state import PipelineState
 
 logger = logging.getLogger(__name__)
 
 _compiled_graph = None
+_graph_lock = threading.Lock()
 
 
 def _has_anomalies(state: PipelineState) -> str:
@@ -45,9 +47,12 @@ def build_graph():
 
 
 def get_graph():
+    """Return the compiled LangGraph, building it once. Thread-safe."""
     global _compiled_graph
     if _compiled_graph is None:
-        _compiled_graph = build_graph()
+        with _graph_lock:
+            if _compiled_graph is None:
+                _compiled_graph = build_graph()
     return _compiled_graph
 
 
@@ -64,8 +69,7 @@ def monitor_pipeline(raw_input: dict) -> dict:
         "knowledge_context": "",
         "diagnosis": "",
         "report": "",
-        "trace": ["▶ Pipeline monitor started"],
-        "error": "",
+        "trace": ["Pipeline monitor started"],
     }
     result = graph.invoke(initial)
     return result

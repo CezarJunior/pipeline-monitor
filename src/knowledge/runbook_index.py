@@ -1,10 +1,12 @@
 from __future__ import annotations
 import logging
+import threading
 from pathlib import Path
 from src.config import EMBED_MODEL, INDEXES_DIR, RUNBOOKS_DIR
 
 logger = logging.getLogger(__name__)
 _runbook_index_instance = None
+_runbook_index_lock = threading.Lock()
 
 SUPPORTED = {".txt", ".md", ".pdf"}
 
@@ -42,6 +44,10 @@ class RunbookIndex:
         return len(docs)
 
     def build_from_samples(self) -> int:
+        # CR-2: guard against missing directory on fresh deploy / HF Spaces cold start
+        if not RUNBOOKS_DIR.exists():
+            logger.info("[RunbookIndex] Runbooks directory not found: %s", RUNBOOKS_DIR)
+            return 0
         files = [p for p in RUNBOOKS_DIR.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED]
         if not files:
             logger.info("[RunbookIndex] No runbook files found in %s", RUNBOOKS_DIR)
@@ -97,9 +103,14 @@ class RunbookIndex:
 
 
 def get_runbook_index() -> RunbookIndex:
+    """Return the singleton RunbookIndex, building it if needed. Thread-safe."""
     global _runbook_index_instance
     if _runbook_index_instance is None:
-        _runbook_index_instance = RunbookIndex()
-        if _runbook_index_instance.is_empty():
-            _runbook_index_instance.build_from_samples()
+        with _runbook_index_lock:
+            # Double-checked locking: re-check inside the lock
+            if _runbook_index_instance is None:
+                instance = RunbookIndex()
+                if instance.is_empty():
+                    instance.build_from_samples()
+                _runbook_index_instance = instance
     return _runbook_index_instance

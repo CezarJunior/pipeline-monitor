@@ -1,7 +1,7 @@
 from __future__ import annotations
 import hashlib
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ def alert_node(state: dict) -> dict:
     warning  = [a for a in anomalies if a["severity"] == "warning"]
 
     alerts = []
-    ts = datetime.utcnow().isoformat()
+    ts = datetime.now(timezone.utc).isoformat()
 
     if critical:
         alert_id = hashlib.md5(f"{pipeline}-critical-{ts}".encode()).hexdigest()[:8]

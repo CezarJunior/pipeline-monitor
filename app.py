@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import logging
+import threading
 import gradio as gr
 from src.config import GROQ_API_KEY
 
@@ -8,6 +9,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 _history: list[dict] = []
+_history_lock = threading.Lock()
+MAX_HISTORY = 100
 
 SAMPLE_NORMAL = {
     "pipeline_name": "etl-sales-pipeline",
@@ -79,13 +82,17 @@ def run_monitor(json_input: str) -> tuple[str, str, str]:
     status = f"**{_health_color(score)}** — Score: {score:.1f}/100 | Anomalies: {len(result.get('anomalies',[]))} | Alerts: {len(alerts)}"
     trace_text = "\n".join(trace)
 
-    _history.append({
-        "pipeline": result.get("pipeline_name", "unknown"),
-        "score": score,
-        "anomalies": len(result.get("anomalies", [])),
-        "alerts": len(alerts),
-        "report": report,
-    })
+    with _history_lock:
+        _history.append({
+            "pipeline": result.get("pipeline_name", "unknown"),
+            "score": score,
+            "anomalies": len(result.get("anomalies", [])),
+            "alerts": len(alerts),
+            "report": report,
+        })
+        # Cap history to avoid unbounded memory growth
+        if len(_history) > MAX_HISTORY:
+            del _history[:-MAX_HISTORY]
 
     return report, status, trace_text
 
@@ -96,10 +103,12 @@ def load_sample(kind: str) -> str:
 
 
 def get_history_md() -> str:
-    if not _history:
+    with _history_lock:
+        snapshot = list(_history)
+    if not snapshot:
         return "_No monitoring runs yet._"
     lines = ["| Pipeline | Score | Anomalies | Alerts |", "|---|---|---|---|"]
-    for h in reversed(_history[-20:]):
+    for h in reversed(snapshot[-20:]):
         emoji = "✅" if h["score"] >= 75 else ("🟡" if h["score"] >= 50 else "🔴")
         lines.append(f"| {h['pipeline']} | {emoji} {h['score']:.1f} | {h['anomalies']} | {h['alerts']} |")
     return "\n".join(lines)

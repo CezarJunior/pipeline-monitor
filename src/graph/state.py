@@ -1,6 +1,6 @@
 from __future__ import annotations
 import operator
-from typing import Annotated, TypedDict, Any
+from typing import Annotated, TypedDict
 
 
 class PipelineState(TypedDict):
@@ -15,4 +15,3 @@ class PipelineState(TypedDict):
     diagnosis: str
     report: str
     trace: Annotated[list, operator.add]
-    error: str

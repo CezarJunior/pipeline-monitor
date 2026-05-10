@@ -26,8 +26,9 @@ THRESHOLDS: dict = {
     "records_processed":  {"warning": None, "critical": None},
 }
 
-# Metrics where lower is worse (inverse threshold logic)
-INVERSE_METRICS = {"throughput_rps", "records_processed"}
+# Metrics where lower is worse (inverse threshold logic).
+# Only include metrics that have non-None thresholds defined above.
+INVERSE_METRICS = {"throughput_rps"}
 
 Z_SCORE_THRESHOLD = 2.5
 IQR_MULTIPLIER = 1.5
